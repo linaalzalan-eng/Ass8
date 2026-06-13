@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Interactive Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #1e1e2f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* الحاوية الرئيسية */
+        .calculator {
+            background-color: #2d2d3a;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px; 
+        }
+
+        /* شاشة العرض */
+        .display {
+            background-color: #000;
+            color: #0f0;
+            font-size: 3rem;
+            font-weight: 500;
+            text-align: right;
+            padding: 20px 15px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            font-family: monospace;
+            letter-spacing: 2px;
+            overflow-x: auto;
+            white-space: nowrap;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            box-shadow: inset 0 0 8px #333;
+        }
+
+        /* شبكة الأزرار - 4 أعمدة */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* تنسيق عام للأزرار */
+        button {
+            background-color: #3c3c4a;
+            border: none;
+            color: white;
+            font-size: 1.6rem;
+            font-weight: bold;
+            padding: 18px 0;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            font-family: inherit;
+        }
+
+        button:active {
+            transform: scale(0.96);
+            background-color: #55556b;
+        }
+
+        /* زر المسح C */
+        .clear-btn {
+            background-color: #b83b3b;
+            color: white;
+        }
+
+        /* أزرار العمليات (%, +, -, ×) */
+        .operation-btn {
+            background-color: #ff9f1c;
+            color: #1e1e2f;
+        }
+
+        /* زر المساواة = */
+        .equal-btn {
+            background-color: #2e8b57;
+            color: white;
+        }
+
+        /* زر الصفر  خانتين   */
+        .zero-btn {
+            grid-column: span 2;
+        }
+
+        /* تخصيص لون الأرقام */
+        .number-btn {
+            background-color: #4a4a5a;
+        }
+
+        /* زر النقطة */
+        .dot-btn {
+            background-color: #4a4a5a;
+        }
+
+        /* إضافة لمسة جمالية */
+        footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 11px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <!-- شاشة العرض -->
+    <div class="display" id="display">0</div>
+
+   
+    <div class="buttons">
+        <!-- السطر الأول: C   %   +   - -->
+        <button class="clear-btn" id="clearBtn">C</button>
+        <button class="operation-btn" id="percentBtn">%</button>
+        <button class="operation-btn" id="addBtn">+</button>
+        <button class="operation-btn" id="subtractBtn">-</button>
+
+       
+        <button class="number-btn" data-num="7">7</button>
+        <button class="number-btn" data-num="8">8</button>
+        <button class="number-btn" data-num="9">9</button>
+        <button class="operation-btn" id="multiplyBtn">×</button>
+
+        <!-- الصف 3: 4, 5, 6, - -->
+        <button class="number-btn" data-num="4">4</button>
+        <button class="number-btn" data-num="5">5</button>
+        <button class="number-btn" data-num="6">6</button>
+        <button class="operation-btn" id="subtractBtn2">-</button>
+
+        <!-- الصف 4: 1, 2, 3, + -->
+        <button class="number-btn" data-num="1">1</button>
+        <button class="number-btn" data-num="2">2</button>
+        <button class="number-btn" data-num="3">3</button>
+        <button class="operation-btn" id="addBtn2">+</button>
+
+  
+        <button class="number-btn zero-btn" data-num="0">0</button>
+        <button class="number-btn dot-btn" data-num=".">.</button>
+        <button class="equal-btn" id="equalBtn">=</button>
+    </div>
+    <footer>JavaScript Calculator</footer>
+</div>
+
+<script>
+    // منطق الآلة الحاسبة
+    let currentInput = "0";
+    let previousInput = null;
+    let currentOperator = null;
+    let waitingForNewOperand = false;
+
+    const displayElement = document.getElementById("display");
+
+    function updateDisplay() {
+        // منع العرض الطويل جداً
+        let displayValue = currentInput;
+        if (displayValue.length > 12) {
+            displayValue = parseFloat(displayValue).toExponential(8);
+        }
+        displayElement.innerText = displayValue;
+    }
+
+    function inputNumber(number) {
+        if (waitingForNewOperand) {
+            currentInput = number;
+            waitingForNewOperand = false;
+        } else {
+            if (currentInput === "0" && number !== ".") {
+                currentInput = number;
+            } else {
+                currentInput += number;
+            }
+        }
+        updateDisplay();
+    }
+
+    function inputDecimal() {
+        if (waitingForNewOperand) {
+            currentInput = "0.";
+            waitingForNewOperand = false;
+            updateDisplay();
+            return;
+        }
+        if (!currentInput.includes(".")) {
+            currentInput += ".";
+            updateDisplay();
+        }
+    }
+
+    function clearAll() {
+        currentInput = "0";
+        previousInput = null;
+        currentOperator = null;
+        waitingForNewOperand = false;
+        updateDisplay();
+    }
+
+    function calculatePercentage() {
+        let value = parseFloat(currentInput);
+        if (isNaN(value)) return;
+        currentInput = (value / 100).toString();
+        waitingForNewOperand = true;
+        updateDisplay();
+    }
+
+    function performOperation() {
+        if (previousInput !== null && currentOperator !== null && !waitingForNewOperand) {
+            let result;
+            const prev = parseFloat(previousInput);
+            const curr = parseFloat(currentInput);
+            if (isNaN(prev) || isNaN(curr)) return;
+
+            switch (currentOperator) {
+                case "+":
+                    result = prev + curr;
+                    break;
+                case "-":
+                    result = prev - curr;
+                    break;
+                case "×":
+                    result = prev * curr;
+                    break;
+                case "/":
+                    if (curr === 0) {
+                        result = "خطأ";
+                    } else {
+                        result = prev / curr;
+                    }
+                    break;
+                default:
+                    return;
+            }
+            currentInput = result.toString();
+            previousInput = null;
+            currentOperator = null;
+            waitingForNewOperand = true;
+            updateDisplay();
+        }
+    }
+
+    function setOperator(op) {
+        if (currentOperator !== null && !waitingForNewOperand) {
+            performOperation();
+        }
+        previousInput = currentInput;
+        currentOperator = op;
+        waitingForNewOperand = true;
+    }
+
+    // ربط الأزرار
+    document.querySelectorAll(".number-btn[data-num]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const value = btn.getAttribute("data-num");
+            if (value === ".") {
+                inputDecimal();
+            } else {
+                inputNumber(value);
+            }
+        });
+    });
+
+    // عمليات الجمع والطرح والضرب
+    document.getElementById("addBtn").addEventListener("click", () => setOperator("+"));
+    document.getElementById("addBtn2").addEventListener("click", () => setOperator("+"));
+    document.getElementById("subtractBtn").addEventListener("click", () => setOperator("-"));
+    document.getElementById("subtractBtn2").addEventListener("click", () => setOperator("-"));
+    document.getElementById("multiplyBtn").addEventListener("click", () => setOperator("×"));
+
+    // زر النسبة المئوية
+    document.getElementById("percentBtn").addEventListener("click", calculatePercentage);
+
+    // زر المسح
+    document.getElementById("clearBtn").addEventListener("click", clearAll);
+
+    // زر المساواة
+    document.getElementById("equalBtn").addEventListener("click", () => {
+        performOperation();
+        currentOperator = null;
+        previousInput = null;
+    });
+
+</script>
+</body>
+</html>
